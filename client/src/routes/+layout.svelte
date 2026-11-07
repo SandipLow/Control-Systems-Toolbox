@@ -1,7 +1,3 @@
-<script>
-    let { children } = $props();
-</script>
-
 <div class="app-layout">
     <!-- Global Sticky Navbar -->
     <header class="app-navbar">
@@ -21,9 +17,6 @@
             </a>
 
             <nav class="nav-links">
-                <a href="/" class="nav-link">
-                    <span>Home</span>
-                </a>
                 <a href="/root-locus" class="nav-link nav-highlight">
                     <span>Root Locus</span>
                     <span class="nav-badge-live">Live</span>
@@ -36,25 +29,13 @@
                     <span>Bode</span>
                     <span class="nav-badge-soon">Soon</span>
                 </span>
-                <a
-                    href="https://www.youtube.com/playlist?list=PLUMWjy5jgHK3-ca6GP6PL0AgcNGHqn33f"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="nav-link nav-yt"
-                    title="Control Systems Lectures (Video Series)"
-                >
-                    <svg viewBox="0 0 24 24" fill="currentColor" class="nav-yt-icon">
-                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                    </svg>
-                    <span>Lectures</span>
-                </a>
             </nav>
         </div>
     </header>
 
     <!-- Main Content -->
     <main class="app-main">
-        {@render children()}
+        <slot />
     </main>
 
     <!-- Global Footer -->
@@ -71,18 +52,6 @@
             </div>
             <div class="footer-right">
                 <div class="footer-meta">
-                    <a
-                        href="https://www.youtube.com/playlist?list=PLUMWjy5jgHK3-ca6GP6PL0AgcNGHqn33f"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="footer-resource-tag"
-                        title="Control Systems Lectures by Brian Douglas"
-                    >
-                        <svg viewBox="0 0 24 24" fill="currentColor" class="footer-yt-icon">
-                            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                        </svg>
-                        <span>Video Lectures</span>
-                    </a>
                     <span class="tech-badge">SvelteKit</span>
                     <span class="tech-badge">Svelte 5</span>
                     <span class="tech-badge">Plotly.js</span>
@@ -233,22 +202,6 @@
         color: #475569;
     }
 
-    .nav-yt {
-        color: #dc2626;
-        gap: 6px;
-    }
-
-    .nav-yt:hover {
-        background: #fef2f2;
-        color: #b91c1c;
-    }
-
-    .nav-yt-icon {
-        width: 16px;
-        height: 16px;
-        fill: #dc2626;
-    }
-
     .nav-badge-live {
         font-size: 10px;
         font-weight: 700;
@@ -335,33 +288,6 @@
         gap: 8px;
         flex-wrap: wrap;
         align-items: center;
-    }
-
-    .footer-resource-tag {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        font-size: 11px;
-        font-weight: 600;
-        color: #dc2626;
-        background: #fef2f2;
-        border: 1px solid #fecaca;
-        padding: 4px 9px;
-        border-radius: 6px;
-        text-decoration: none;
-        transition: all 0.15s ease;
-    }
-
-    .footer-resource-tag:hover {
-        background: #fee2e2;
-        color: #b91c1c;
-        border-color: #fca5a5;
-    }
-
-    .footer-yt-icon {
-        width: 13px;
-        height: 13px;
-        fill: #dc2626;
     }
 
     .tech-badge {
