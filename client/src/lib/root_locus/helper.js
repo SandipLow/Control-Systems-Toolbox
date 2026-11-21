@@ -39,6 +39,19 @@ export function formatComplex(re, im) {
 }
 
 /**
+ * Strips leading zeros from a polynomial coefficient array.
+ *
+ * @param {number[]} coeffs - Array of polynomial coefficients.
+ * @returns {number[]} Array of coefficients with leading zeros removed.
+ */
+export function cleanCoefficients(coeffs) {
+    if (!coeffs || !Array.isArray(coeffs)) return [];
+    const firstNonZero = coeffs.findIndex(c => Math.abs(c) > 1e-12);
+    if (firstNonZero === -1) return [0];
+    return coeffs.slice(firstNonZero);
+}
+
+/**
  * Parses a comma-separated string of polynomial coefficients into an array of numbers.
  *
  * @param {string} input - Comma-separated coefficients (e.g. "1, 3, 2").

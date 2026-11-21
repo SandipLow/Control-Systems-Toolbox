@@ -1,35 +1,33 @@
-import { transferFunction } from "control-systems-js";
-import { cleanNumber, formatGain, getViewport } from "./helper.js";
+import { findRoots, complex } from "control-systems-js";
+import { cleanNumber, cleanCoefficients, formatGain, getViewport } from "./helper.js";
 import { BranchTracker } from "./branch_tracker.js";
 
 
 /**
+ * Converts an array of real polynomial coefficients into complex coefficient objects.
+ *
+ * @param {number[]} arr - Array of real numbers.
+ * @returns {Array<{re: number, im: number}>} Array of complex numbers.
+ */
+function toComplexCoeffs(arr) {
+    return arr.map(c => typeof c === "number" ? complex(c, 0) : c);
+}
+
+/**
  * Extracts raw complex roots for each gain step in a given chunk.
  *
- * @param {object} tf - The control-systems-js transfer function object.
+ * @param {object} tf - The transfer function object containing complex numerator and denominator.
  * @param {number[]} chunk - Array of feedback gain values K.
  * @returns {Array<Array<{re: number, im: number}>>} Array of root arrays per gain step.
  */
 function getRawSteps(tf, chunk) {
-    if (tf.rootLocus?.findRootLocus) {
-        return tf.rootLocus.findRootLocus(tf.tf, chunk);
-    }
-    const res = tf.rlocus(chunk);
-    const steps = [];
-    for (let k = 0; k < chunk.length; k++) {
-        const stepRoots = [];
-        for (let b = 0; b < res.roots.length; b++) {
-            const pt = res.roots[b][k];
-            stepRoots.push({ re: pt.x, im: pt.y });
-        }
-        steps.push(stepRoots);
-    }
-    return steps;
+    return findRoots(tf, chunk);
 }
 
 /**
  * Computes the root locus plot traces, open-loop poles, open-loop zeros, and default viewport.
  * Uses BranchTracker to guarantee continuous, artifact-free branch trajectories across all gains.
+ * Supports both stable and open-loop unstable transfer functions.
  *
  * @param {number[]} numerator - Polynomial coefficients of the numerator (highest power first).
  * @param {number[]} denominator - Polynomial coefficients of the denominator (highest power first).
@@ -45,13 +43,33 @@ export function rootLocus(
     step = 0.01,
     onProgress = null
 ) {
-    const tf = transferFunction({
-        numerator,
-        denominator
-    });
+    const cleanNum = cleanCoefficients(numerator);
+    const cleanDen = cleanCoefficients(denominator);
 
-    const rawPoles = tf.pole ? tf.pole() : [];
-    const rawZeros = tf.zero ? tf.zero() : [];
+    if (!cleanDen || cleanDen.length === 0 || cleanDen.every(c => c === 0)) {
+        throw new Error("Denominator polynomial cannot be zero.");
+    }
+    if (!cleanNum || cleanNum.length === 0 || cleanNum.every(c => c === 0)) {
+        throw new Error("Numerator polynomial cannot be zero.");
+    }
+    if (cleanNum.length > cleanDen.length) {
+        throw new Error("Transfer function must be proper (denominator degree must be greater than or equal to numerator degree).");
+    }
+
+    const tf = {
+        numerator: toComplexCoeffs(cleanNum),
+        denominator: toComplexCoeffs(cleanDen)
+    };
+
+    // Calculate open-loop poles: roots of D(s) = 0
+    const rawPoles = cleanDen.length > 1
+        ? findRoots({ numerator: [complex(0, 0)], denominator: toComplexCoeffs(cleanDen) }, [0])[0]
+        : [];
+
+    // Calculate open-loop zeros: roots of N(s) = 0
+    const rawZeros = cleanNum.length > 1
+        ? findRoots({ numerator: [complex(0, 0)], denominator: toComplexCoeffs(cleanNum) }, [0])[0]
+        : [];
 
     const gains = [];
     const numSteps = Math.floor(K_max / step);
