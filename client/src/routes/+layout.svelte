@@ -4,11 +4,7 @@
         <div class="navbar-container">
             <a href="/" class="brand">
                 <div class="brand-logo">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="brand-icon">
-                        <path d="M4 12h16M12 4v16" stroke="#93c5fd" stroke-width="1.5" />
-                        <circle cx="8" cy="12" r="2.5" fill="#3b82f6" />
-                        <path d="M15 9l2 3-2 3" stroke="#ef4444" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
+                    <img src="/icons/brand-logo.svg" alt="Control Systems Toolbox Logo" class="brand-icon" />
                 </div>
                 <div class="brand-text">
                     <span class="brand-title">Control Systems <span class="brand-accent">Toolbox</span></span>

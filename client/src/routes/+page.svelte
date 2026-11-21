@@ -8,7 +8,7 @@
             badgeType: "available",
             route: "/root-locus",
             ctaText: "Launch Tool",
-            icon: "locus",
+            icon: "/icons/tool-locus.svg",
             desc: "Compute Evans root locus trajectories as feedback gain K varies from 0 to K_max. Features multithreaded calculation, branch continuity tracking, and dynamic damping (ζ), natural frequency (ω), and settling time (σ) grids.",
             tags: ["Evans Locus", "Branch Tracking", "Design Grids (ζ, ω, σ)", "Web Worker", "Plotly"]
         },
@@ -19,7 +19,7 @@
             badgeType: "in-dev",
             route: "/nyquist",
             ctaText: "Preview Specs",
-            icon: "nyquist",
+            icon: "/icons/tool-nyquist.svg",
             desc: "Plot polar frequency contours to assess closed-loop stability using Cauchy's argument principle and encirclement of the critical (-1, 0j) point. Accurately determines gain and phase margins.",
             tags: ["Polar Contour", "Critical Point (-1, 0j)", "Encirclement Count", "Gain/Phase Margin"]
         },
@@ -30,7 +30,7 @@
             badgeType: "in-dev",
             route: "/bode",
             ctaText: "Preview Specs",
-            icon: "bode",
+            icon: "/icons/tool-bode.svg",
             desc: "Interactive logarithmic magnitude (dB) and phase (degrees) frequency response diagrams. Automatically calculates crossover frequencies and stability margins.",
             tags: ["Magnitude (dB)", "Phase Curve", "Gain Crossover", "Phase Crossover"]
         },
@@ -41,7 +41,7 @@
             badgeType: "planned",
             route: null,
             ctaText: "Roadmap",
-            icon: "time",
+            icon: "/icons/tool-time.svg",
             desc: "Simulate step, impulse, and ramp responses. Automatically inspect transient characteristics including rise time (Tr), peak overshoot (Mp), settling time (Ts), and steady-state error.",
             tags: ["Step Response", "Impulse Response", "Overshoot (Mp)", "Settling Time (Ts)"]
         },
@@ -52,7 +52,7 @@
             badgeType: "planned",
             route: null,
             ctaText: "Roadmap",
-            icon: "polezero",
+            icon: "/icons/tool-polezero.svg",
             desc: "Visual S-plane representation of open-loop and closed-loop poles and zeros with Routh-Hurwitz stability criterion evaluation and real-time damping angle overlays.",
             tags: ["S-Plane", "Routh-Hurwitz", "LHP/RHP Stability", "Damping Lines"]
         },
@@ -63,7 +63,7 @@
             badgeType: "planned",
             route: null,
             ctaText: "Roadmap",
-            icon: "pid",
+            icon: "/icons/tool-pid.svg",
             desc: "Interactive feedback control loop simulator. Tune P, PI, PD, and PID gains using interactive sliders or heuristic methods (Ziegler-Nichols) with real-time closed-loop response.",
             tags: ["PID Tuning", "Ziegler-Nichols", "Closed-Loop Feedback", "Disturbance Rejection"]
         }
@@ -72,22 +72,22 @@
     const architectureFeatures = [
         {
             title: "Browser-Native & Fast",
-            icon: "bolt",
+            icon: "/icons/feat-bolt.svg",
             desc: "Calculations run locally on client hardware using dedicated Web Workers. No latency, no server round-trips, and zero telemetry."
         },
         {
             title: "Dual Transfer Function Input",
-            icon: "formula",
+            icon: "/icons/feat-formula.svg",
             desc: "Input transfer functions as standard polynomial coefficients or directly as poles and zeros in factored form with live mathematical preview."
         },
         {
             title: "Continuous Branch Tracking",
-            icon: "bezier",
+            icon: "/icons/feat-bezier.svg",
             desc: "Advanced velocity-predictive branch matching prevents numerical root-swapping and trajectory jumps, rendering clean, continuous locus curves."
         },
         {
             title: "Transient Specification Grids",
-            icon: "grid",
+            icon: "/icons/feat-grid.svg",
             desc: "Overlay customizable constant damping ratio (ζ), natural frequency (ω), and settling time (σ) lines directly onto root locus plots."
         }
     ];
@@ -112,15 +112,11 @@
         <div class="hero-actions">
             <a href="/root-locus" class="btn btn-primary">
                 <span>Launch Root Locus</span>
-                <svg viewBox="0 0 20 20" fill="currentColor" class="btn-icon">
-                    <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
-                </svg>
+                <img src="/icons/arrow-right-white.svg" alt="" class="btn-icon" />
             </a>
             <a href="#tools-section" class="btn btn-secondary">
                 <span>Explore All Tools</span>
-                <svg viewBox="0 0 20 20" fill="currentColor" class="btn-icon">
-                    <path fill-rule="evenodd" d="M14.707 12.293a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 111.414-1.414L9 14.586V3a1 1 0 012 0v11.586l2.293-2.293a1 1 0 011.414 0z" clip-rule="evenodd" />
-                </svg>
+                <img src="/icons/arrow-down.svg" alt="" class="btn-icon" />
             </a>
         </div>
 
@@ -193,45 +189,7 @@
                 <div class="tool-card" class:active-card={tool.badgeType === "available"}>
                     <div class="card-top">
                         <div class="tool-icon-wrapper" class:icon-available={tool.badgeType === "available"}>
-                            {#if tool.icon === "locus"}
-                                <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M3 12h18M12 3v18" stroke="#94a3b8" stroke-width="1.5" />
-                                    <circle cx="8" cy="12" r="2.5" fill="#2563eb" fill-opacity="0.2" stroke="#2563eb" />
-                                    <circle cx="16" cy="12" r="2.5" fill="#2563eb" fill-opacity="0.2" stroke="#2563eb" />
-                                    <path d="M8 9.5c0-4 4-5.5 8-5.5" stroke="#2563eb" stroke-linecap="round" />
-                                    <path d="M8 14.5c0 4 4 5.5 8 5.5" stroke="#2563eb" stroke-linecap="round" />
-                                </svg>
-                            {:else if tool.icon === "nyquist"}
-                                <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M3 12h18M12 3v18" stroke="#94a3b8" stroke-width="1.5" />
-                                    <ellipse cx="10" cy="12" rx="7" ry="5.5" stroke="#06b6d4" stroke-dasharray="3 2" />
-                                    <circle cx="6" cy="12" r="1.5" fill="#dc2626" />
-                                </svg>
-                            {:else if tool.icon === "bode"}
-                                <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M3 5v14h18" stroke="#94a3b8" stroke-width="1.5" />
-                                    <path d="M3 7c4 0 6 2 9 6s5 5 9 5" stroke="#8b5cf6" stroke-linecap="round" />
-                                    <path d="M3 16c5 0 8-3 11-4s4-1 7-1" stroke="#a78bfa" stroke-dasharray="2 2" stroke-linecap="round" />
-                                </svg>
-                            {:else if tool.icon === "time"}
-                                <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M3 19V5M3 19h18" stroke="#94a3b8" stroke-width="1.5" />
-                                    <path d="M3 19c2-2 4-11 7-11 3 0 3 2 5 2s4-1 6-1" stroke="#10b981" stroke-linecap="round" />
-                                    <line x1="3" y1="10" x2="21" y2="10" stroke="#cbd5e1" stroke-dasharray="2 2" />
-                                </svg>
-                            {:else if tool.icon === "polezero"}
-                                <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M3 12h18M12 3v18" stroke="#94a3b8" stroke-width="1.5" />
-                                    <path d="M7 10l3 4m0-4l-3 4" stroke="#dc2626" stroke-linecap="round" />
-                                    <circle cx="16" cy="12" r="2" stroke="#2563eb" />
-                                </svg>
-                            {:else}
-                                <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <rect x="7" y="7" width="10" height="10" rx="2" stroke="#f59e0b" />
-                                    <path d="M3 12h4m10 0h4" stroke="#94a3b8" />
-                                    <path d="M12 3v4m0 10v4" stroke="#94a3b8" />
-                                </svg>
-                            {/if}
+                            <img src={tool.icon} alt={tool.title} class="tool-icon" />
                         </div>
 
                         <span class="badge {tool.badgeType}">
@@ -255,9 +213,7 @@
                         {#if tool.route}
                             <a href={tool.route} class="card-link">
                                 <span>{tool.ctaText}</span>
-                                <svg viewBox="0 0 20 20" fill="currentColor" class="link-arrow">
-                                    <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
+                                <img src="/icons/arrow-right-blue.svg" alt="" class="link-arrow" />
                             </a>
                         {:else}
                             <span class="card-link disabled">
@@ -281,23 +237,7 @@
             {#each architectureFeatures as feat}
                 <div class="feature-item">
                     <div class="feature-icon-box">
-                        {#if feat.icon === "bolt"}
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="feat-icon">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                            </svg>
-                        {:else if feat.icon === "formula"}
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="feat-icon">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                            </svg>
-                        {:else if feat.icon === "bezier"}
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="feat-icon">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
-                            </svg>
-                        {:else}
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="feat-icon">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                            </svg>
-                        {/if}
+                        <img src={feat.icon} alt={feat.title} class="feat-icon" />
                     </div>
                     <h3 class="feature-title">{feat.title}</h3>
                     <p class="feature-desc">{feat.desc}</p>

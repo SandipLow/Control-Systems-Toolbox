@@ -2,7 +2,6 @@
     import { onMount, onDestroy } from "svelte";
         import { rootLocusAsync, terminateWorker } from "#lib/root_locus/script.js";
     import { getViewport, parseCoeffs, parseRoots, rootsToPolynomial } from "#lib/root_locus/helper.js";
-    import blockDiagramImg from "#lib/assets/Negative_Feedback_Closed_Loop_Block_Diagram.jpg";
 
     import InputPanel from "#lib/root_locus/components/InputPanel.svelte";
     import ReferenceLinesPanel from "#lib/root_locus/components/ReferenceLinesPanel.svelte";
@@ -361,9 +360,7 @@
 <div class="page">
     <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="/" class="back-link">
-            <svg viewBox="0 0 20 20" fill="currentColor" class="back-arrow">
-                <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
-            </svg>
+            <img src="/icons/arrow-left.svg" alt="" class="back-arrow" />
             <span>Tools Overview</span>
         </a>
         <span class="crumb-separator">/</span>
@@ -406,14 +403,9 @@
                     class="resource-link"
                     title="Control Systems Lectures by Brian Douglas"
                 >
-                    <svg viewBox="0 0 24 24" fill="currentColor" class="youtube-icon">
-                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                    </svg>
+                    <img src="/icons/youtube.svg" alt="YouTube" class="youtube-icon" />
                     <span>Root Locus Lectures by Brian Douglas</span>
-                    <svg viewBox="0 0 20 20" fill="currentColor" class="external-icon">
-                        <path d="M11 3a1 1 0 100 2h2.586l-6.293 6.293a1 1 0 101.414 1.414L15 6.414V9a1 1 0 102 0V4a1 1 0 00-1-1h-5z" />
-                        <path d="M5 5a2 2 0 00-2 2v8a2 2 0 002 2h8a2 2 0 002-2v-3a1 1 0 10-2 0v3H5V7h3a1 1 0 000-2H5z" />
-                    </svg>
+                    <img src="/icons/external-link.svg" alt="" class="external-icon" />
                 </a>
             </div>
         </div>
@@ -421,7 +413,7 @@
         <div class="model-diagram-box">
             <div class="diagram-img-container">
                 <img
-                    src={blockDiagramImg}
+                    src="/images/Negative_Feedback_Closed_Loop_Block_Diagram.jpg"
                     alt="Negative Feedback Closed Loop Block Diagram"
                     class="diagram-img"
                     loading="eager"
