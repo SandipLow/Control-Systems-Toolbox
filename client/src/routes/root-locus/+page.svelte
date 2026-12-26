@@ -1,7 +1,7 @@
 <script>
     import { onMount, onDestroy } from "svelte";
         import { rootLocusAsync, terminateWorker } from "#lib/root_locus/script.js";
-    import { getViewport, parseCoeffs, parseRoots, rootsToPolynomial } from "#lib/root_locus/helper.js";
+    import { getViewport, parseCoeffs, parseRoots, rootsToPolynomial, computeAsymptotes, cleanNumber } from "#lib/root_locus/helper.js";
 
     import InputPanel from "#lib/root_locus/components/InputPanel.svelte";
     import ReferenceLinesPanel from "#lib/root_locus/components/ReferenceLinesPanel.svelte";
@@ -23,6 +23,7 @@
     let sigmaLines = [];
     let omegaLines = [];
     let zetaLines = [];
+    let showAsymptotes = false;
 
     let plotElement;
     let Plotly;
@@ -37,6 +38,8 @@
     let zeros = [];
     let activeRefSummary = [];
     let currentViewport = null;
+
+    $: asymptotes = computeAsymptotes(poles, zeros, numerator, denominator);
 
     onDestroy(() => {
         terminateWorker();
@@ -93,8 +96,85 @@
         return { num, den };
     }
 
-    function createReferenceLines(sigmas = [], omegas = [], zetas = [], bound = 500) {
+    function createAsymptoteTraces(asymSpec, bound = 500) {
+        if (!asymSpec || asymSpec.count <= 0 || asymSpec.centroid === null) {
+            return [];
+        }
+
+        const x = [];
+        const y = [];
+        const customdata = [];
+        const c = asymSpec.centroid;
+
+        for (let i = 0; i < asymSpec.anglesRad.length; i++) {
+            const rad = asymSpec.anglesRad[i];
+            const degStr = `${asymSpec.anglesDeg[i]}°`;
+            const endX = cleanNumber(c + bound * Math.cos(rad));
+            const endY = cleanNumber(bound * Math.sin(rad));
+
+            x.push(c, endX);
+            y.push(0, endY);
+            customdata.push(degStr, degStr);
+
+            if (i < asymSpec.anglesRad.length - 1) {
+                x.push(null);
+                y.push(null);
+                customdata.push(null);
+            }
+        }
+
+        const anglesSummary = asymSpec.anglesDeg.map(a => `${a}°`).join(", ");
+
+        return [
+            {
+                x,
+                y,
+                customdata,
+                mode: "lines",
+                type: "scatter",
+                name: `Asymptotes (σₐ = ${c})`,
+                meta: "refLine",
+                line: {
+                    dash: "dot",
+                    color: "#64748b",
+                    width: 1.8
+                },
+                hovertemplate:
+                    `<b>Asymptote</b><br>` +
+                    `Centroid (σₐ): ${c}<br>` +
+                    `Angle (θₐ): %{customdata}<extra></extra>`
+            },
+            {
+                x: [c],
+                y: [0],
+                mode: "markers",
+                type: "scatter",
+                name: "Centroid (σₐ)",
+                meta: "refLine",
+                marker: {
+                    symbol: "diamond",
+                    size: 9,
+                    color: "#475569",
+                    line: {
+                        width: 1.5,
+                        color: "#ffffff"
+                    }
+                },
+                hovertemplate:
+                    `<b>Asymptote Centroid (σₐ)</b><br>` +
+                    `Real (σ): %{x:.4f}<br>` +
+                    `Imag (jω): 0<br>` +
+                    `Angles (θₐ): ${anglesSummary}<extra></extra>`
+            }
+        ];
+    }
+
+    function createReferenceLines(sigmas = [], omegas = [], zetas = [], asymSpec = null, bound = 500) {
         const traces = [];
+
+        if (showAsymptotes && asymSpec) {
+            traces.push(...createAsymptoteTraces(asymSpec, bound));
+        }
 
         for (const sigma of sigmas) {
             if (!Number.isFinite(sigma)) continue;
@@ -170,7 +250,7 @@
         return traces;
     }
 
-    function parseRefLines() {
+    function parseRefLines(asymSpec = null) {
         const sigmas = sigmaLines
             .filter(s => s !== null && s !== "" && Number.isFinite(Number(s)))
             .map(Number);
@@ -189,7 +269,9 @@
             refLineError = "";
         }
 
+        const asymRefCount = asymSpec ? asymSpec.count : 0;
         activeRefSummary = [
+            ...(showAsymptotes && asymRefCount > 0 ? [`Asymptotes`] : []),
             ...sigmas.map(s => `σ = ${s}`),
             ...omegas.map(w => `ω = ±${w}`),
             ...zetas.map(z => {
@@ -251,7 +333,8 @@
             return;
         }
 
-        const { sigmas, omegas, zetas } = parseRefLines();
+        const currentAsymptotes = computeAsymptotes(poles, zeros, numerator, denominator);
+        const { sigmas, omegas, zetas } = parseRefLines(currentAsymptotes);
 
         const currentTraces = plotElement.data || [];
         const refIndices = currentTraces
@@ -262,12 +345,13 @@
             await Plotly.deleteTraces(plotElement, refIndices);
         }
 
-        const newRefTraces = createReferenceLines(sigmas, omegas, zetas);
+        const newRefTraces = createReferenceLines(sigmas, omegas, zetas, currentAsymptotes);
         if (newRefTraces.length > 0) {
             await Plotly.addTraces(plotElement, newRefTraces);
         }
 
-        currentViewport = getViewport(poles, zeros, { sigmas, omegas, zetas });
+        const centroid = (showAsymptotes && currentAsymptotes.count > 0) ? currentAsymptotes.centroid : null;
+        currentViewport = getViewport(poles, zeros, { sigmas, omegas, zetas, centroid });
         await Plotly.relayout(plotElement, {
             "xaxis.range": currentViewport.xaxis,
             "yaxis.range": currentViewport.yaxis
@@ -322,8 +406,10 @@
             poles = result.poles || [];
             zeros = result.zeros || [];
 
-            const { sigmas, omegas, zetas } = parseRefLines();
-            currentViewport = getViewport(poles, zeros, { sigmas, omegas, zetas });
+            const currentAsymptotes = computeAsymptotes(poles, zeros, numerator, denominator);
+            const { sigmas, omegas, zetas } = parseRefLines(currentAsymptotes);
+            const centroid = (showAsymptotes && currentAsymptotes.count > 0) ? currentAsymptotes.centroid : null;
+            currentViewport = getViewport(poles, zeros, { sigmas, omegas, zetas, centroid });
 
             await Plotly.react(
                 plotElement,
@@ -332,7 +418,7 @@
                 plotConfig
             );
 
-            const initialRefTraces = createReferenceLines(sigmas, omegas, zetas);
+            const initialRefTraces = createReferenceLines(sigmas, omegas, zetas, currentAsymptotes);
             if (initialRefTraces.length > 0) {
                 await Plotly.addTraces(plotElement, initialRefTraces);
             }
@@ -444,6 +530,8 @@
         bind:sigmaLines
         bind:omegaLines
         bind:zetaLines
+        bind:showAsymptotes
+        {asymptotes}
         {refLineError}
         {loading}
         onUpdateRefLines={updateRefLines}
@@ -464,6 +552,7 @@
         {gainStep}
         {poles}
         {zeros}
+        {asymptotes}
         {activeRefSummary}
     />
 </div>
