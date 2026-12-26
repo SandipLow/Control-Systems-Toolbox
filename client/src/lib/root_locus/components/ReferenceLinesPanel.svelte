@@ -2,6 +2,8 @@
     export let sigmaLines = [];
     export let omegaLines = [];
     export let zetaLines = [];
+    export let showAsymptotes = false;
+    export let asymptotes = { count: 0, centroid: null, anglesDeg: [], anglesRad: [], isNegativeGain: false };
     export let refLineError = "";
     export let loading = false;
     export let onUpdateRefLines = () => {};
@@ -49,6 +51,7 @@
         sigmaLines = [];
         omegaLines = [];
         zetaLines = [];
+        showAsymptotes = false;
         onUpdateRefLines();
     }
 </script>
@@ -56,7 +59,41 @@
 <section class="panel ref-panel">
     <div class="panel-header">
         <h2>Design Reference Lines</h2>
-        <p>Add custom constant σ, ω, and damping ratio (ζ) lines to visualize transient performance specifications.</p>
+        <p>Add custom constant σ, ω, and damping ratio (ζ) lines, or toggle root locus asymptotes.</p>
+    </div>
+
+    <div class="asymptote-card" class:active={showAsymptotes}>
+        <div class="asymptote-info">
+            <div class="asymptote-title-row">
+                <span class="category-title">Asymptotes</span>
+                {#if asymptotes.count > 0}
+                    <span class="asymptote-badge">n − m = {asymptotes.count}</span>
+                {/if}
+            </div>
+            <span class="category-subtitle">
+                {#if asymptotes.count > 0}
+                    Centroid (σₐ): <strong>{asymptotes.centroid}</strong>
+                    &nbsp;|&nbsp;
+                    Angles (θₐ): <strong>{asymptotes.anglesDeg.map(a => `${a}°`).join(", ")}</strong>
+                    {#if asymptotes.isNegativeGain}
+                        <span class="neg-gain-note">(0° rule)</span>
+                    {/if}
+                {:else}
+                    No asymptotes for current system (n − m = 0)
+                {/if}
+            </span>
+        </div>
+        <label class="toggle-switch" title="Show or hide root locus asymptotes on the plot">
+            <input
+                type="checkbox"
+                bind:checked={showAsymptotes}
+                onchange={onUpdateRefLines}
+            />
+            <span class="toggle-track">
+                <span class="toggle-thumb"></span>
+            </span>
+            <span class="toggle-label">{showAsymptotes ? "Shown" : "Hidden"}</span>
+        </label>
     </div>
 
     <div class="fields ref-fields">
@@ -193,7 +230,7 @@
         </div>
     </div>
 
-    {#if sigmaLines.length > 0 || omegaLines.length > 0 || zetaLines.length > 0}
+    {#if sigmaLines.length > 0 || omegaLines.length > 0 || zetaLines.length > 0 || showAsymptotes}
         <div class="ref-actions">
             <button type="button" class="clear-btn" onclick={clearRefLines} disabled={loading}>
                 Clear All Reference Lines
@@ -228,6 +265,110 @@
         margin: 0;
         font-size: 14px;
         color: #64748b;
+    }
+
+    .asymptote-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin-bottom: 18px;
+        transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .asymptote-card.active {
+        background: #f1f5f9;
+        border-color: #94a3b8;
+    }
+
+    .asymptote-info {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 220px;
+    }
+
+    .asymptote-title-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .asymptote-badge {
+        font-size: 11px;
+        font-weight: 600;
+        color: #475569;
+        background: #e2e8f0;
+        padding: 1px 7px;
+        border-radius: 9999px;
+    }
+
+    .neg-gain-note {
+        color: #b45309;
+        font-weight: 600;
+        margin-left: 4px;
+    }
+
+    .toggle-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .toggle-switch input {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .toggle-track {
+        position: relative;
+        width: 40px;
+        height: 22px;
+        border-radius: 9999px;
+        background: #cbd5e1;
+        transition: background 0.18s ease;
+        flex-shrink: 0;
+    }
+
+    .toggle-thumb {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: white;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+        transition: transform 0.18s ease;
+    }
+
+    .toggle-switch input:checked + .toggle-track {
+        background: #2563eb;
+    }
+
+    .toggle-switch input:checked + .toggle-track .toggle-thumb {
+        transform: translateX(18px);
+    }
+
+    .toggle-switch input:focus-visible + .toggle-track {
+        outline: 2px solid #93c5fd;
+        outline-offset: 2px;
+    }
+
+    .toggle-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #334155;
+        min-width: 46px;
     }
 
     .ref-fields {

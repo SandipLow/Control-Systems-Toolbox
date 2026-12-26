@@ -210,11 +210,68 @@ export function rootsToPolynomial(roots) {
 }
 
 /**
+ * Computes root locus asymptote parameters (count, real-axis centroid, and angles) from open-loop poles and zeros.
+ * Handles both standard positive gain (odd multiples of 180° / (n - m)) and negative leading gain ratio
+ * (even multiples of 180° / (n - m)).
+ *
+ * @param {Array<{re: number, im: number}>} [poles=[]] - Open-loop poles.
+ * @param {Array<{re: number, im: number}>} [zeros=[]] - Open-loop zeros.
+ * @param {number[]|null} [numerator=null] - Numerator coefficients (highest power first).
+ * @param {number[]|null} [denominator=null] - Denominator coefficients (highest power first).
+ * @returns {{count: number, centroid: number|null, anglesDeg: number[], anglesRad: number[], isNegativeGain: boolean}} Asymptote specification object.
+ */
+export function computeAsymptotes(poles = [], zeros = [], numerator = null, denominator = null) {
+    const n = poles ? poles.length : 0;
+    const m = zeros ? zeros.length : 0;
+    const count = n - m;
+
+    if (count <= 0) {
+        return {
+            count: 0,
+            centroid: null,
+            anglesDeg: [],
+            anglesRad: [],
+            isNegativeGain: false
+        };
+    }
+
+    const sumPoles = poles.reduce((acc, p) => acc + p.re, 0);
+    const sumZeros = zeros.reduce((acc, z) => acc + z.re, 0);
+    const centroid = cleanNumber((sumPoles - sumZeros) / count);
+
+    const cleanNum = numerator ? cleanCoefficients(numerator) : [];
+    const cleanDen = denominator ? cleanCoefficients(denominator) : [];
+    const isNegativeGain = (
+        cleanNum.length > 0 &&
+        cleanDen.length > 0 &&
+        (cleanNum[0] / cleanDen[0]) < 0
+    );
+
+    const anglesDeg = [];
+    const anglesRad = [];
+    for (let k = 0; k < count; k++) {
+        const deg = isNegativeGain
+            ? (360 * k) / count
+            : (180 * (2 * k + 1)) / count;
+        anglesDeg.push(cleanNumber(deg % 360));
+        anglesRad.push((deg * Math.PI) / 180);
+    }
+
+    return {
+        count,
+        centroid,
+        anglesDeg,
+        anglesRad,
+        isNegativeGain
+    };
+}
+
+/**
  * Calculates responsive x-axis and y-axis view ranges for Plotly, centering around poles, zeros, and reference lines.
  *
  * @param {Array<{re: number, im: number}>} [poles=[]] - Open-loop poles.
  * @param {Array<{re: number, im: number}>} [zeros=[]] - Open-loop zeros.
- * @param {{sigmas?: number[], omegas?: number[], zetas?: number[]}|null} [refLines=null] - Active reference line parameters.
+ * @param {{sigmas?: number[], omegas?: number[], zetas?: number[], centroid?: number|null}|null} [refLines=null] - Active reference line parameters.
  * @returns {{xaxis: [number, number], yaxis: [number, number]}} Calculated axis ranges.
  */
 export function getViewport(poles, zeros, refLines = null) {
@@ -239,6 +296,10 @@ export function getViewport(poles, zeros, refLines = null) {
                 points.push({ x: 0, y: cleanNumber(-w) });
             }
         }
+    }
+
+    if (Number.isFinite(refLines?.centroid)) {
+        points.push({ x: cleanNumber(refLines.centroid), y: 0 });
     }
 
     if (points.length === 0) {

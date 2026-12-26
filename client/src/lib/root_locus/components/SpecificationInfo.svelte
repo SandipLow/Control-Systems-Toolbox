@@ -7,6 +7,7 @@
     export let gainStep = 0.01;
     export let poles = [];
     export let zeros = [];
+    export let asymptotes = { count: 0, centroid: null, anglesDeg: [], anglesRad: [], isNegativeGain: false };
     export let activeRefSummary = [];
 </script>
 
@@ -34,6 +35,20 @@
         <p>
             <strong>Open-loop Zeros (o):</strong>
             {zeros.map(z => formatComplex(z.re, z.im)).join(", ")}
+        </p>
+    {/if}
+    {#if poles.length > 0 || zeros.length > 0}
+        <p>
+            <strong>Asymptotes:</strong>
+            {#if asymptotes.count > 0}
+                {asymptotes.count} (n − m = {poles.length} − {zeros.length})
+                &nbsp;|&nbsp;
+                <strong>Centroid (σₐ):</strong> {asymptotes.centroid}
+                &nbsp;|&nbsp;
+                <strong>Angles (θₐ):</strong> {asymptotes.anglesDeg.map(a => `${a}°`).join(", ")}{#if asymptotes.isNegativeGain} <em>(0° rule — negative leading gain)</em>{/if}
+            {:else}
+                None (n − m = 0; all branches terminate at finite zeros)
+            {/if}
         </p>
     {/if}
     {#if activeRefSummary.length > 0}
